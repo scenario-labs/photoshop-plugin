@@ -32,5 +32,8 @@ test("test/mcp/tools.json is what the helper sends: its instructions and tools/l
     return;
   }
   assert.ok(fs.existsSync(SNAPSHOT), `test/mcp/tools.json is missing: run ${REFRESH}`);
-  assert.equal(fs.readFileSync(SNAPSHOT, "utf8"), text, `test/mcp/tools.json differs from what the helper sends: run ${REFRESH} and commit it`);
+  // A checkout with core.autocrlf may end its lines with CRLF; JSON escapes
+  // the line breaks inside strings, so this hides no change of text.
+  const committed = fs.readFileSync(SNAPSHOT, "utf8").replace(/\r\n/g, "\n");
+  assert.equal(committed, text, `test/mcp/tools.json differs from what the helper sends: run ${REFRESH} and commit it`);
 });
