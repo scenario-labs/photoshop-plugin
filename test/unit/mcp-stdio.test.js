@@ -108,7 +108,7 @@ test("tools/list offers the 29 v1 tools, within the size caps", async () => {
   assert.match(tools.find((x) => x.name === "generate").description, /^SPENDS CU\./, "the paid tool says so first");
   assert.equal(tools[0].release, undefined, "catalog-only fields are not sent");
   assert.ok(JSON.stringify(r.result).length <= 40000, "tools/list under 40,000 characters");
-  for (const tool of tools) assert.ok(tool.description.length <= 2500, `${tool.name} description under 2,500 characters`);
+  for (const tool of tools) assert.ok(tool.description.length <= 2048, `${tool.name} description within Claude Code's 2,048 characters`);
 
   const old = harness();
   old.send({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });

@@ -29,7 +29,7 @@ Server instructions sent at `initialize`:
 - **`null` means omitted.** Every optional input has a default.
 - **Annotations**: read-only tools declare `readOnlyHint: true`. Tools that change the document declare `destructiveHint: true`. The paid tool says so in the first line of its description.
 - **Errors** are one line, `Type: message` (section 8). They never contain credentials, and paths are relative to the plugin's folders and the Output Folder.
-- **Size**: a test caps `tools/list` at 40,000 characters and each description at 2,500.
+- **Size**: a test caps `tools/list` at 40,000 characters and each description at 2,048, the shared MCP standard's limit. Each description ends with a `Returns:` line; parameters are described in `inputSchema` only.
 - **Who sees what**: anything a tool returns goes to the agent's model provider. Previews contain document pixels. Preview reads, uploads, spends and document changes appear in the panel's activity log with the client's name.
 
 **Cost column.** "Free" means no CU (Scenario credits) are spent. "Spends" means the call can spend CU after the checks in section 3. "Uploads" means document pixels or a file leave the machine for Scenario, without spending.
