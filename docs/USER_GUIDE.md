@@ -176,7 +176,7 @@ The **Model** chip lists the recommended model for the action and up to eight ca
 
 <img src="media/screens/model-menu.png" width="320" alt="The Model menu: the recommended model, catalog models with prices, and All models">
 
-**All models…** opens the picker: search, the Image, Edit, Enhance and Trained tabs, filters (All, Favorites, Recommended, References), and a star to keep favorites.
+**All models…** opens the picker: search, the Image, Edit, Enhance and Trained tabs, filters (All, Favorites, Recommended, References), and a star to keep favorites. A model picked there becomes the action's model and stays listed, checked, in its Model chip.
 
 <img src="media/screens/model-picker.png" width="320" alt="The model picker with search, tabs, filters and the model list">
 
