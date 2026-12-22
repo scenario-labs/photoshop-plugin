@@ -3026,7 +3026,9 @@ function createController(o) {
           emit();
           return false;
         }
-        choose("model", row.id);
+        // The recommended model is the menu's Recommended row, so it stays
+        // the checked one.
+        choose("model", row.id === defaultFor(id) ? null : row.id);
         return true;
       });
     },

@@ -78,4 +78,8 @@ test("panel: a model chosen in All models stays shown, checked, in the Model men
   assert.equal(await ctl.chooseModel(app.catalog.find(qwen)), true);
   const after = (await ctl.menu("model")).groups.flatMap((g) => g.items);
   assert.deepEqual(after.filter((i) => i.checked).map((i) => i.value), [qwen]);
+  // Picking the recommended model in All models checks the Recommended row.
+  assert.equal(await ctl.chooseModel(app.catalog.find("model_openai-gpt-image-2-5-flare")), true);
+  const back = (await ctl.menu("model")).groups.flatMap((g) => g.items);
+  assert.deepEqual(back.filter((i) => i.checked).map((i) => i.value), [null]);
 });
