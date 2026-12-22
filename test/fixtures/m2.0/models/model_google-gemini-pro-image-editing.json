@@ -1,0 +1,115 @@
+{
+  "model": {
+    "id": "model_google-gemini-pro-image-editing",
+    "name": "Gemini 3.0 Pro 🍌",
+    "shortDescription": "Make an image from text, or edit, merge and restyle up to 14 reference images by instruction. 1K, 2K or 4K, optional Google Search grounding. Also known as Nano Banana Pro.",
+    "type": "custom",
+    "privacy": "public",
+    "capabilities": [
+      "txt2img",
+      "img2img"
+    ],
+    "tags": [
+      "4k",
+      "Google",
+      "Nano Banana",
+      "image-edit",
+      "reference-images",
+      "sc:third-party",
+      "web-search"
+    ],
+    "status": "trained",
+    "createdAt": "2025-11-20T16:35:15.577Z",
+    "inputs": [
+      {
+        "description": "Up to 14 images to edit, combine, or use as style and content references.",
+        "kind": "image",
+        "label": "Reference images",
+        "maxLength": 14,
+        "name": "referenceImages",
+        "costImpact": true,
+        "parent": true,
+        "type": "file_array"
+      },
+      {
+        "description": "Describe the changes to make to your reference images, or the new image to create from them.",
+        "label": "Instructions",
+        "maxLength": 250000,
+        "name": "prompt",
+        "costImpact": false,
+        "prompt": true,
+        "required": {
+          "always": true
+        },
+        "type": "string",
+        "promptSpark": true
+      },
+      {
+        "allowedValues": [
+          "21:9",
+          "16:9",
+          "3:2",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "2:3",
+          "9:16",
+          "auto"
+        ],
+        "description": "Shape of the image. Use 16:9 for landscape, 9:16 for portrait, or 1:1 for square.",
+        "default": "auto",
+        "group": "Settings",
+        "label": "Aspect Ratio",
+        "name": "aspectRatio",
+        "costImpact": false,
+        "type": "string"
+      },
+      {
+        "allowedValues": [
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "description": "Output size: 1K, 2K, or 4K. 1K and 2K cost the same; 4K shows the finest detail but costs more.",
+        "default": "2K",
+        "group": "Settings",
+        "label": "Resolution",
+        "name": "resolution",
+        "costImpact": true,
+        "type": "string"
+      },
+      {
+        "description": "Looks up current facts on the web to ground the image, useful for real places, events, or products.",
+        "default": false,
+        "group": "Settings",
+        "label": "Use Google Search",
+        "name": "useGoogleSearch",
+        "costImpact": true,
+        "type": "boolean"
+      },
+      {
+        "description": "How many images to create in one run. More images give more options to choose from.",
+        "default": 1,
+        "group": "Settings",
+        "label": "Image Count",
+        "max": 4,
+        "min": 1,
+        "name": "numOutputs",
+        "costImpact": true,
+        "step": 1,
+        "type": "number"
+      }
+    ],
+    "uiConfig": {
+      "selects": {
+        "aspectRatio": {
+          "auto": "Auto"
+        }
+      }
+    },
+    "custom": true,
+    "source": "other"
+  }
+}

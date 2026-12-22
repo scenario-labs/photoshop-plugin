@@ -2729,6 +2729,9 @@ function createController(o) {
     }
     if (kind === "model" && a.model) {
       var own = [a.model].concat(a.alts || []);
+      // A model chosen in All models… stays shown, checked.
+      var picked = st.models[modelKey(id)];
+      if (picked && own.indexOf(picked) < 0) own.push(picked);
       var oitems = own.map(function (mid, i) {
         var orow = o.catalog.find(mid);
         var nm2 = orow ? orow.name : schema && schema.model_id === mid ? schema.name : mid;
@@ -2810,6 +2813,13 @@ function createController(o) {
         if (ids.length && ids.indexOf(row.id) < 0 && cat.length >= ids.length) continue;
         cat.push({ value: row.id, label: row.name, thumb: thumbs.modelThumb(row), mono: monoOf(row.name), checked: !rwOn && st.models[mkey] === row.id });
       }
+      // A model chosen in All models… stays shown, checked, even when the
+      // catalog's first rows do not hold it.
+      var chosen = !rwOn && st.models[mkey];
+      var crow = chosen && chosen !== rec ? o.catalog.find(chosen) : null;
+      if (crow && !cat.some(function (c) {
+        return c.value === chosen;
+      })) cat.unshift({ value: crow.id, label: crow.name, thumb: thumbs.modelThumb(crow), mono: monoOf(crow.name), checked: true });
       // Only models that can take the layer (verification pass 2026-10-22:
       // Gemini 3.1, Seedream 5.0 Pro and Grok Imagine were offered for Make
       // versions and then blocked the button). The chosen one stays shown.
@@ -3016,7 +3026,9 @@ function createController(o) {
           emit();
           return false;
         }
-        choose("model", row.id);
+        // The recommended model is the menu's Recommended row, so it stays
+        // the checked one.
+        choose("model", row.id === defaultFor(id) ? null : row.id);
         return true;
       });
     },
