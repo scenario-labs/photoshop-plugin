@@ -3021,6 +3021,9 @@ function createController(o) {
       if (row.type && row.type !== "custom") return runWithRow(row);
       var id = st.action;
       return feedsLayer(id, row.id).then(function (ok) {
+        // The action changed while the schema was read: the pick was for the
+        // other action, so it changes nothing here.
+        if (st.action !== id) return false;
         if (!ok) {
           st.note = TEXT.no_layer_input(row.name || row.id, A[id] ? A[id].label : null);
           emit();

@@ -25,13 +25,17 @@ test("catalog-map: each Gemini image model gets the capture in referenceImages, 
   }
 });
 
-test("schema: Gemini 3.0 Pro as recorded takes the layer through its first reference", () => {
-  const g = schemaMod.normalize(records[PRO]);
-  assert.equal(g.capture_input, "reference");
-  assert.equal(g.capture_input_name, "referenceImages");
-  assert.equal(g.takes_input, "numOutputs");
-  assert.equal(g.size_inputs.kind, "ratio_enum");
-  assert.deepEqual(quotes.ruleFor(g, g.file_inputs[0]), { rule: "count" });
+test("schema: each Gemini image model as recorded takes the layer through its first reference", () => {
+  for (const id of GEMINI) {
+    assert.ok(records[id], id + " is recorded");
+    const g = schemaMod.normalize(records[id]);
+    assert.equal(g.capture_input, "reference", id);
+    assert.equal(g.capture_input_name, "referenceImages", id);
+    assert.equal(g.takes_input, "numOutputs", id);
+    assert.equal(g.size_inputs.kind, "ratio_enum", id);
+    const refs = g.file_inputs.find((f) => f.name === "referenceImages");
+    assert.deepEqual(quotes.ruleFor(g, refs), { rule: "count" }, id);
+  }
 });
 
 test("edit view: an edit on a layer with Gemini 3.0 Pro sends the capture as referenceImages", () => {
@@ -82,4 +86,21 @@ test("panel: a model chosen in All models stays shown, checked, in the Model men
   assert.equal(await ctl.chooseModel(app.catalog.find("model_openai-gpt-image-2-5-flare")), true);
   const back = (await ctl.menu("model")).groups.flatMap((g) => g.items);
   assert.deepEqual(back.filter((i) => i.checked).map((i) => i.value), [null]);
+});
+
+test("panel: a model picked for one action changes nothing when the action changes during the schema read", async (t) => {
+  const { app, ps } = await bootGenerate(t, { docs: [LAYER_DOC], active: 7 });
+  ps.entrypoints.panels.scenarioPanel.show();
+  await waitFor(() => app.controller.state().active, { label: "panel shown" });
+  const ctl = app.controller;
+  ctl.selectAction("versions");
+  await waitFor(() => ctl.state().action === "versions", { label: "Make versions" });
+  await app.catalog.ensure();
+  const before = ctl.state().models;
+  // The picker stays open while a layer or selection change switches the action.
+  const pick = ctl.chooseModel(app.catalog.find("model_qwen-image-edit-2511"));
+  ctl.selectAction("relight");
+  assert.equal(await pick, false);
+  assert.equal(ctl.state().action, "relight");
+  assert.deepEqual(ctl.state().models, before, "neither action's model changed");
 });
