@@ -1,0 +1,155 @@
+{
+  "model": {
+    "id": "model_google-gemini-3-1-flash",
+    "name": "Gemini 3.1 🍌",
+    "shortDescription": "Gemini 3.1 Flash Image generates and edits images from a description, and can pull a still from a video.",
+    "type": "custom",
+    "privacy": "public",
+    "capabilities": [
+      "txt2img",
+      "img2img",
+      "video2img"
+    ],
+    "tags": [
+      "editing",
+      "sc:third-party"
+    ],
+    "status": "trained",
+    "createdAt": "2026-02-26T21:06:25.121Z",
+    "inputs": [
+      {
+        "description": "Describe the image to create, or the changes to make to your reference images or video.",
+        "label": "Prompt",
+        "maxLength": 250000,
+        "name": "prompt",
+        "costImpact": false,
+        "prompt": true,
+        "required": {
+          "always": true
+        },
+        "type": "string",
+        "promptSpark": true
+      },
+      {
+        "description": "Reference images for style or content guidance (up to 14). Mutually exclusive with input video: use reference images or a video, not both.",
+        "kind": "image",
+        "label": "Reference images",
+        "maxLength": 14,
+        "name": "referenceImages",
+        "costImpact": true,
+        "parent": true,
+        "type": "file_array"
+      },
+      {
+        "description": "Optional input video for video to image generation (e.g. a thumbnail from a clip). Mutually exclusive with reference images. Max ~15 MB inline.",
+        "kind": "video",
+        "label": "Input video",
+        "maxSize": 15728640,
+        "name": "video",
+        "costImpact": true,
+        "parent": true,
+        "type": "file"
+      },
+      {
+        "description": "Frame sampling rate for the input video in (0, 24] fps. Lower values sample fewer frames. Defaults to 1.0 fps when unset. Only applies when a video is provided.",
+        "default": 1,
+        "group": "Settings",
+        "label": "Video frame rate",
+        "max": 24,
+        "min": 0.1,
+        "name": "videoFps",
+        "costImpact": true,
+        "step": 0.1,
+        "type": "number"
+      },
+      {
+        "allowedValues": [
+          "21:9",
+          "16:9",
+          "3:2",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "2:3",
+          "9:16",
+          "auto"
+        ],
+        "description": "Shape of the image. Use 16:9 for landscape, 9:16 for portrait, or 1:1 for square.",
+        "default": "auto",
+        "group": "Settings",
+        "label": "Aspect Ratio",
+        "name": "aspectRatio",
+        "costImpact": false,
+        "type": "string"
+      },
+      {
+        "allowedValues": [
+          "512",
+          "1K",
+          "2K",
+          "4K"
+        ],
+        "description": "Output size, from 512 px up to 4K. Higher resolutions show finer detail but cost more.",
+        "default": "1K",
+        "group": "Settings",
+        "label": "Resolution",
+        "name": "resolution",
+        "costImpact": true,
+        "type": "string"
+      },
+      {
+        "description": "Looks up current facts on the web to ground the image, useful for real places, events, or products.",
+        "default": false,
+        "group": "Settings",
+        "label": "Use Google Search",
+        "name": "useGoogleSearch",
+        "costImpact": true,
+        "type": "boolean"
+      },
+      {
+        "allowedValues": [
+          "MINIMAL",
+          "LOW",
+          "MEDIUM",
+          "HIGH"
+        ],
+        "description": "How much reasoning goes into planning the image. Higher handles complex prompts better but takes longer.",
+        "default": "HIGH",
+        "group": "Settings",
+        "label": "Thinking Level",
+        "name": "thinkingLevel",
+        "costImpact": false,
+        "type": "string"
+      },
+      {
+        "description": "How many images to create in one run. More images give more options to choose from.",
+        "default": 1,
+        "group": "Settings",
+        "label": "Image Count",
+        "max": 4,
+        "min": 1,
+        "name": "numOutputs",
+        "costImpact": true,
+        "step": 1,
+        "type": "number"
+      }
+    ],
+    "uiConfig": {
+      "selects": {
+        "aspectRatio": {
+          "auto": "Auto"
+        },
+        "thinkingLevel": {
+          "HIGH": "High - Best Reasoning",
+          "LOW": "Low - Fast",
+          "MEDIUM": "Medium - Balanced",
+          "MINIMAL": "Minimal - Fastest"
+        }
+      }
+    },
+    "custom": true,
+    "source": "other"
+  }
+}
