@@ -69,6 +69,10 @@ var TEXT = {
   pick_dropped: function (name) {
     return name + " was not set, because the action changed before it was ready. Pick it again in All models.";
   },
+  // A model picked in another tab of All models than the action's lane.
+  wrong_lane: function (name, action) {
+    return name + " can't " + String(action || "run here").toLowerCase() + ". Pick a model from this action's tab.";
+  },
   need_prompt: "Fill in the prompt to see the price",
   checking: "Checking the price",
   sending: "Sending",
@@ -1490,6 +1494,8 @@ function createController(o) {
     var lane = laneOf(id);
     if (kind === "takes") st.takes[id] = Number(value) || 1;
     else if (kind === "model") {
+      // A new model replaces what the last pick said.
+      st.note = "";
       if (lane) {
         if (value) st.models[modelKey(id)] = value;
         else delete st.models[modelKey(id)];
@@ -1975,16 +1981,24 @@ function createController(o) {
   }
 
   // A pick from All models made for an action that is no longer the current
-  // one (a layer or selection change switched it while the pick was read):
-  // it changes nothing, and says so.
+  // one (a layer or selection change switched it while the picker was open
+  // or while the pick was read): it changes nothing, and says so.
   function pickDropped(row) {
     st.note = TEXT.pick_dropped(row.name || row.id);
     emit();
     return false;
   }
 
-  async function runWithRow(row) {
-    var id = st.action;
+  // Whether a catalog row runs in the action's lane: the Model menu's own
+  // test, also applied to a pick from any tab of All models.
+  function rowFits(id, row) {
+    var lane = laneOf(id);
+    if (!lane) return false;
+    var tool = lane === "image" || lane === "edit" ? null : lane;
+    return map.lanesOf(row).indexOf(tool || lane) >= 0;
+  }
+
+  async function runWithRow(row, id) {
     await loadStyles();
     if (!st.bases || !st.bases.length) st.bases = await o.catalog.baseSchemas();
     if (st.action !== id) return pickDropped(row);
@@ -2816,15 +2830,13 @@ function createController(o) {
         if (titems2.length) groups.push({ title: "Your trained models", items: titems2 });
       }
       var rows = o.catalog.rows();
-      var tool = lane === "image" || lane === "edit" ? null : lane;
       var tab = map.laneTab(lane);
       var ids = map.picks(rows, tab);
       var cat = [];
       for (var r = 0; r < rows.length && cat.length < 16; r++) {
         var row = rows[r];
         if (row.id === rec || map.hidden(row) || !map.isBase(row)) continue;
-        var lanes = map.lanesOf(row);
-        if (lanes.indexOf(tool || lane) < 0) continue;
+        if (!rowFits(id, row)) continue;
         if (ids.length && ids.indexOf(row.id) < 0 && cat.length >= ids.length) continue;
         cat.push({ value: row.id, label: row.name, thumb: thumbs.modelThumb(row), mono: monoOf(row.name), checked: !rwOn && st.models[mkey] === row.id });
       }
@@ -3030,13 +3042,23 @@ function createController(o) {
     },
     // The model chosen in the full model list (ui/picker.js).
     // All models…: a base model sets the Model chip; a trained row runs
-    // with that trained model on its base (Run with, M7).
-    chooseModel: function (row) {
+    // with that trained model on its base (Run with, M7). forAction is the
+    // action the picker was opened from (main.js); a layer or selection
+    // change can switch the action while the picker is open.
+    chooseModel: function (row, forAction) {
       if (!row || !row.id) return Promise.resolve(false);
       // A new pick replaces what the last one said.
       st.note = "";
-      if (row.type && row.type !== "custom") return runWithRow(row);
-      var id = st.action;
+      var id = forAction || st.action;
+      if (st.action !== id) return Promise.resolve(pickDropped(row));
+      if (row.type && row.type !== "custom") return runWithRow(row, id);
+      // All models has a tab per lane; a row from another tab does not run
+      // with this action.
+      if (!rowFits(id, row)) {
+        st.note = TEXT.wrong_lane(row.name || row.id, A[id] ? A[id].label : null);
+        emit();
+        return Promise.resolve(false);
+      }
       return feedsLayer(id, row.id).then(function (ok) {
         // The action changed while the schema was read: the pick was for the
         // other action, so it changes nothing here.

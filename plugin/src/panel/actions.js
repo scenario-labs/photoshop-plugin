@@ -27,6 +27,9 @@
 // Models of the later flows (recommend with quality priority plus the
 // newest-first search on 2026-10-20, matching the prototype review).
 var SUNBURST = "model_openai-gpt-image-2-5-sunburst";
+// Relight to scene with Gemini 3.0 Pro, asked for by a studio (2026-12-08):
+// closest to the lighting wanted while keeping the character's look.
+var GEMINI_PRO = "model_google-gemini-pro-image-editing";
 var MODELS = {
   sketch: SUNBURST,
   relight: SUNBURST,
@@ -295,6 +298,7 @@ var ACTIONS = {
     prompt: "opt",
     placeholder: "Optional: the light to match, or leave empty",
     builtin: BUILTIN.relight,
+    alts: [GEMINI_PRO],
     takes: 2,
     chips: ["model", "takes"],
     refs: true,
