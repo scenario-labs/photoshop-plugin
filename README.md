@@ -30,7 +30,7 @@ Before and after pictures for each action are in the [User Guide](docs/USER_GUID
 
 ## Install
 
-You need Photoshop 2026 (27.x; tested on 27.11 on macOS) and a Scenario account on a plan with API access (Starter or above).
+You need Photoshop 2026 or later (tested on 27.11 on macOS) and a Scenario account on a plan with API access (Starter or above).
 
 1. Download the package of the latest release, `scenario-photoshop-<version>.ccx`, from [photoshop.scenario.com/download/latest](https://photoshop.scenario.com/download/latest) or the [releases page](https://github.com/scenario-labs/photoshop-plugin/releases), which also lists its `SHA256SUMS` and a build attestation (`gh attestation verify "$HOME/Downloads/scenario-photoshop-<version>.ccx" -R scenario-labs/photoshop-plugin`).
 
