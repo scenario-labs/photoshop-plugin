@@ -106,6 +106,7 @@ test("panel: a model picked for one action changes nothing when the action chang
   assert.equal(ctl.state().action, "relight");
   assert.deepEqual(ctl.state().models, before, "neither action's model changed");
   assert.equal(ctl.state().note, ctl.TEXT.pick_dropped(row.name), "the panel says why, not that the model can't take the layer");
-  // The same pick with no change of action is taken.
+  // The same pick with no change of action is taken, and the note goes.
   assert.equal(await ctl.chooseModel(row), true);
+  assert.equal(ctl.state().note, "");
 });

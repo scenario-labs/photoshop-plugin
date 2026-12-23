@@ -235,10 +235,11 @@ test("Run with from All models: the pick changes nothing when the action changes
   assert.equal(await pick, false);
   assert.equal(ctl.state().runWith, null);
   assert.equal(ctl.state().note, ctl.TEXT.pick_dropped(row.name));
-  // The same pick with no change of action runs with it.
+  // The same pick with no change of action runs with it, and the note goes.
   ctl.selectAction("versions");
   assert.equal(await ctl.chooseModel(row), true);
   assert.equal(ctl.state().runWith, KNIGHT.id);
+  assert.equal(ctl.state().note, "");
 });
 
 // ---- Library ----

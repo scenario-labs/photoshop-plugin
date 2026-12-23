@@ -3033,6 +3033,8 @@ function createController(o) {
     // with that trained model on its base (Run with, M7).
     chooseModel: function (row) {
       if (!row || !row.id) return Promise.resolve(false);
+      // A new pick replaces what the last one said.
+      st.note = "";
       if (row.type && row.type !== "custom") return runWithRow(row);
       var id = st.action;
       return feedsLayer(id, row.id).then(function (ok) {
