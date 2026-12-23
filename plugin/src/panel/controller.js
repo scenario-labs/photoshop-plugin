@@ -65,6 +65,10 @@ var TEXT = {
   no_layer_input: function (name, action) {
     return name + " can't take the layer, so it can't " + String(action || "run here").toLowerCase() + " in this version of the plugin.";
   },
+  // A model picked in All models while the action changed.
+  pick_dropped: function (name) {
+    return name + " was not set, because the action changed before it was ready. Pick it again in All models.";
+  },
   need_prompt: "Fill in the prompt to see the price",
   checking: "Checking the price",
   sending: "Sending",
@@ -1970,9 +1974,20 @@ function createController(o) {
       );
   }
 
+  // A pick from All models made for an action that is no longer the current
+  // one (a layer or selection change switched it while the pick was read):
+  // it changes nothing, and says so.
+  function pickDropped(row) {
+    st.note = TEXT.pick_dropped(row.name || row.id);
+    emit();
+    return false;
+  }
+
   async function runWithRow(row) {
+    var id = st.action;
     await loadStyles();
     if (!st.bases || !st.bases.length) st.bases = await o.catalog.baseSchemas();
+    if (st.action !== id) return pickDropped(row);
     var e = trainedPanel.entryOf(row, st.bases);
     if (!e) {
       st.note = "This trained model's type has no base model in this version of the plugin.";
@@ -3023,7 +3038,7 @@ function createController(o) {
       return feedsLayer(id, row.id).then(function (ok) {
         // The action changed while the schema was read: the pick was for the
         // other action, so it changes nothing here.
-        if (st.action !== id) return false;
+        if (st.action !== id) return pickDropped(row);
         if (!ok) {
           st.note = TEXT.no_layer_input(row.name || row.id, A[id] ? A[id].label : null);
           emit();

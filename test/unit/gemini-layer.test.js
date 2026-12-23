@@ -97,10 +97,15 @@ test("panel: a model picked for one action changes nothing when the action chang
   await waitFor(() => ctl.state().action === "versions", { label: "Make versions" });
   await app.catalog.ensure();
   const before = ctl.state().models;
+  const row = app.catalog.find("model_qwen-image-edit-2511");
+  assert.ok(row, "the model is in the recorded catalog");
   // The picker stays open while a layer or selection change switches the action.
-  const pick = ctl.chooseModel(app.catalog.find("model_qwen-image-edit-2511"));
+  const pick = ctl.chooseModel(row);
   ctl.selectAction("relight");
   assert.equal(await pick, false);
   assert.equal(ctl.state().action, "relight");
   assert.deepEqual(ctl.state().models, before, "neither action's model changed");
+  assert.equal(ctl.state().note, ctl.TEXT.pick_dropped(row.name), "the panel says why, not that the model can't take the layer");
+  // The same pick with no change of action is taken.
+  assert.equal(await ctl.chooseModel(row), true);
 });

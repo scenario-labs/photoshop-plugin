@@ -220,6 +220,27 @@ test("Make versions on a layer: a trained style plus a trained character run as 
   assert.equal(mock.paidCalls.length, 0);
 });
 
+test("Run with from All models: the pick changes nothing when the action changes while the trained model is read", async (t) => {
+  const DOC = { id: 7, title: "poster.psd", width: 512, height: 512 };
+  const { app } = await bootPanel(t, { docs: [DOC], active: 7 });
+  const ctl = app.controller;
+  await waitFor(() => ctl.state().kind === "layer", { label: "a layer context" });
+  ctl.selectAction("versions");
+  await app.catalog.ensure();
+  const row = app.catalog.find(KNIGHT.id);
+  assert.ok(row && row.type !== "custom", "a trained row of the catalog");
+  // The picker stays open while a layer or selection change switches the action.
+  const pick = ctl.chooseModel(row);
+  ctl.selectAction("relight");
+  assert.equal(await pick, false);
+  assert.equal(ctl.state().runWith, null);
+  assert.equal(ctl.state().note, ctl.TEXT.pick_dropped(row.name));
+  // The same pick with no change of action runs with it.
+  ctl.selectAction("versions");
+  assert.equal(await ctl.chooseModel(row), true);
+  assert.equal(ctl.state().runWith, KNIGHT.id);
+});
+
 // ---- Library ----
 
 function asset(id, o = {}) {
