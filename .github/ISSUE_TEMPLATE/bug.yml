@@ -47,6 +47,16 @@ body:
       description: The verbatim error text. Paste text, not a screenshot, so it is searchable.
     validations:
       required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often
+      options:
+        - Every time
+        - Sometimes
+        - Once
+    validations:
+      required: true
   - type: input
     id: photoshop_version
     attributes:

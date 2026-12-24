@@ -6,3 +6,12 @@ contact_links:
   - name: Scenario Knowledge Base
     url: https://help.scenario.com
     about: How the platform, models and credits work.
+  - name: Support
+    url: https://github.com/scenario-labs/photoshop-plugin/blob/main/SUPPORT.md
+    about: Where to look, whom to ask and what to collect before filing.
+  - name: User Guide
+    url: https://github.com/scenario-labs/photoshop-plugin/blob/main/docs/USER_GUIDE.md
+    about: How to use the plugin, with troubleshooting.
+  - name: Scenario documentation
+    url: https://docs.scenario.com
+    about: Documentation for the Scenario platform.
