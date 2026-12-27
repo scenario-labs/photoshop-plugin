@@ -141,7 +141,9 @@ test("Install leads with the latest release's package, and building it stays the
   // The attestation check reads the file where the download left it.
   assert.match(install, /gh attestation verify "\$HOME\/Downloads\/scenario-photoshop-\{\{version\}\}\.ccx"/);
   assert.match(install, /releases\/tag\/photoshop-plugin-v\{\{version\}\}/);
-  assert.ok(install.indexOf("<code>pnpm run package</code>") > download, "building from the repository comes after the download");
+  // Publish site runs this test on the latest release's page, and releases up to
+  // 0.9.1 were built with npm.
+  assert.ok(install.search(/<code>p?npm run package<\/code>/) > download, "building from the repository comes after the download");
   // The middleware answers /download/latest with the latest package.
   assert.match(fs.readFileSync(path.join(PROXY, "middleware.ts"), "utf8"), /\/download\/latest/);
 });
