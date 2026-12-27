@@ -9,7 +9,8 @@ permissions:
 jobs:
   # Meant as a required check in the main ruleset, with pr-title. It lints
   # every commit the PR adds on top of its base branch with the same
-  # tools/commitlint/commitlint.config.mjs as the pr-title job in pr-name.yml.
+  # tools/commitlint/commitlint.config.mjs rules as the pr-title job in pr-name.yml,
+  # with commitlint's default ignores, which let merge commits pass.
   # Do not rename it.
   commits:
     runs-on: ubuntu-latest
@@ -19,7 +20,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: Install commitlint from its lockfile

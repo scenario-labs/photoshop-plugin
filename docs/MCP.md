@@ -80,7 +80,7 @@ The release page and the `.mcpb` file come with the first published release; *no
 
 **Copy JSON** and **Copy TOML** give the server entry for a client that is not listed. Neither holds a token: run one of the setup commands above once, so the token file exists, then add the entry to your user-level client config. Do not put it in a project file such as `.mcp.json` that may be committed.
 
-**Copy skills command** copies `npx skills add scenario-labs/skills`, which installs the Scenario skills for Photoshop work in your agent.
+**Copy skills command** copies `npx skills add scenario-labs/skills`, which installs the Scenario skills for Photoshop work in your agent. The skill for this server's own tools, `scenario-photoshop`, installs from this repository: `npx skills add scenario-labs/photoshop-plugin --skill scenario-photoshop` (*not tested*).
 
 ### Where the token goes
 
