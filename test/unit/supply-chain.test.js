@@ -32,7 +32,13 @@ test("pnpm installs the workspace: one pinned pnpm, one lock, no npm lock", () =
   const pin = /^pnpm@(\d+\.\d+\.\d+)\+sha512\.[0-9a-f]{128}$/.exec(pkg.packageManager || "");
   assert.ok(pin, "package.json pins pnpm by version and hash");
   assert.equal(pkg.workspaces, undefined, "the workspace is pnpm-workspace.yaml");
-  assert.equal(read("pnpm-workspace.yaml"), "packages:\n  - helper\n  - plugin\n");
+  assert.match(read("pnpm-workspace.yaml"), /^packages:\n {2}- helper\n {2}- plugin\n\n/);
+  // commitlint is a pnpm project of its own, so it carries the rule too.
+  for (const f of ["pnpm-workspace.yaml", "tools/commitlint/pnpm-workspace.yaml"]) {
+    assert.match(read(f), /^minimumReleaseAge: 4320$/m, `${f}: no version younger than 3 days is installed`);
+    assert.match(read(f), /^minimumReleaseAgeStrict: true$/m, `${f}: a younger version fails the install`);
+    assert.doesNotMatch(read(f), /^trustLockfile:/m, `${f}: the rule applies to the lockfile too`);
+  }
   // The tests use ws to stand in for UXP's WebSocket. pnpm gives the root no
   // access to the helper's dependencies, so the root pins ws too, at the
   // helper's version.

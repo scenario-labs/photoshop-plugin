@@ -1,0 +1,5 @@
+# This folder is a pnpm project of its own, outside the root workspace, so the
+# root's rule is repeated here: no version published less than 3 days ago is
+# installed or locked. See ../../pnpm-workspace.yaml.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true

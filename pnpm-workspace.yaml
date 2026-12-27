@@ -1,3 +1,13 @@
 packages:
   - helper
   - plugin
+
+# No version published less than 3 days ago is installed (4320 minutes), as in
+# Scenario's other repositories. The rule covers every package, direct or pulled
+# in by another. `pnpm install --frozen-lockfile` also refuses a lockfile that
+# holds a younger version, so CI fails on one until it is old enough. For an
+# urgent security fix, a person adds the exact version to
+# minimumReleaseAgeExclude, with the advisory in a comment, and removes it once
+# the version is 3 days old.
+minimumReleaseAge: 4320
+minimumReleaseAgeStrict: true
