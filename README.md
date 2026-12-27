@@ -53,7 +53,7 @@ You need Photoshop 2026 or later (tested on 27.11 on macOS) and a Scenario accou
    *Verified live* with the release package on macOS on 2026-10-23, with Photoshop's Developer Mode on (whether the installer needs it was not tested): install, restart, sign-in and a first image took 1 min 53 s. A script did the clicks and typing, so this time has no reading in it, and 59 s of it was the generation. Installing by double-clicking the `.ccx` was *verified live* on Photoshop 28.0 on macOS on 2026-11-17: Creative Cloud listed the plugin as enabled after **OK**, and **Plugins > Scenario** appeared once Photoshop restarted. On Windows 11 with Photoshop 28.0 the same day, both the double-click (the panel showed at once, with no restart) and the Command Prompt command installed it.
 3. In Photoshop, open **Plugins > Scenario**.
 
-To build the package yourself instead (Node.js 20 or later), run `npm ci`, then `npm run package`, which prints the file it writes, `build/scenario-photoshop-<version>.ccx`, and install that file.
+To build the package yourself instead (Node.js 20 or later and pnpm), run `pnpm install`, then `pnpm run package`, which prints the file it writes, `build/scenario-photoshop-<version>.ccx`, and install that file.
 
 ## First generation
 
@@ -85,11 +85,11 @@ The Photoshop expert skills and the Scenario skills it names install from [scena
 ## Build and test
 
 ```sh
-npm ci
-npm test          # unit and integration tests (Node's built-in test runner)
-npm run lint      # syntax, typography and public-content checks
-npm run package   # build/scenario-photoshop-<version>.ccx
-npm run handbook  # build/handbook/: the handbook as a web page, one HTML file and a PDF
+pnpm install
+pnpm test          # unit and integration tests (Node's built-in test runner)
+pnpm run lint      # syntax, typography and public-content checks
+pnpm run package   # build/scenario-photoshop-<version>.ccx
+pnpm run handbook  # build/handbook/: the handbook as a web page, one HTML file and a PDF
 ```
 
 Contributors and coding agents: [AGENTS.md](AGENTS.md). Design: [docs/spec/SPEC.md](docs/spec/SPEC.md) and the tool reference [docs/spec/MCP.md](docs/spec/MCP.md).

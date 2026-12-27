@@ -13,7 +13,7 @@ const SITE = path.resolve(__dirname, "..", "..", "site");
 const PROXY = path.resolve(__dirname, "..", "..", "tools", "site_proxy");
 const MAX_BYTES = 50 * 1024 * 1024;
 // Built into the site at publish time by .github/workflows/pages.yml
-// (npm run handbook), so not in site/; handbook.test.js checks the build.
+// (pnpm run handbook), so not in site/; handbook.test.js checks the build.
 const BUILT = ["handbook/"];
 // Served by the Vercel project, not by Pages: the Web Analytics script and
 // the redirect to the latest release's package (tools/site_proxy/middleware.ts).
@@ -141,7 +141,9 @@ test("Install leads with the latest release's package, and building it stays the
   // The attestation check reads the file where the download left it.
   assert.match(install, /gh attestation verify "\$HOME\/Downloads\/scenario-photoshop-\{\{version\}\}\.ccx"/);
   assert.match(install, /releases\/tag\/photoshop-plugin-v\{\{version\}\}/);
-  assert.ok(install.indexOf("npm run package") > download, "building from the repository comes after the download");
+  // Publish site runs this test on the latest release's page, and releases up to
+  // 0.9.1 were built with npm.
+  assert.ok(install.search(/<code>p?npm run package<\/code>/) > download, "building from the repository comes after the download");
   // The middleware answers /download/latest with the latest package.
   assert.match(fs.readFileSync(path.join(PROXY, "middleware.ts"), "utf8"), /\/download\/latest/);
 });

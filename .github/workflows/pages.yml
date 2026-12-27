@@ -72,11 +72,12 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      - run: npm ci
-      - run: npm run lint
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
       # The newest published release: its page and docs replace main's, files
       # added on main since included (no --overlay), and its version and tag
       # fill the page's {{version}} and {{ref}} (tools/release/stamp-site.js).
@@ -141,12 +142,12 @@ jobs:
           node tools/release/stamp-site.js "$RUNNER_TEMP/site/index.html" "$VERSION" "$REF"
           # A PDF problem (Chrome, Poppler, page numbers) keeps the site and
           # the handbook web page; a problem in the docs themselves, which
-          # npm test catches on every pull request, fails the retry too and
+          # pnpm test catches on every pull request, fails the retry too and
           # stops the publish. The first run's output names the cause.
-          if ! npm run handbook -- --out "$RUNNER_TEMP/site/handbook"; then
+          if ! pnpm run handbook --out "$RUNNER_TEMP/site/handbook"; then
             echo "::warning::The handbook build failed (cause above): retrying without the PDF"
             rm -rf "$RUNNER_TEMP/site/handbook"
-            npm run handbook -- --no-pdf --out "$RUNNER_TEMP/site/handbook"
+            pnpm run handbook --no-pdf --out "$RUNNER_TEMP/site/handbook"
           fi
       # The latest release's package, served from the site's own domain at
       # download/scenario-photoshop-X.Y.Z.ccx, where the Vercel middleware

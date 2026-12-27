@@ -24,7 +24,7 @@ reviews:
         delete stored sign ins; an abandoned browser sign in must not stay pending and be saved
         later under another project or account. Findings on the sibling pull request a change
         depends on belong there, not here.
-    - path: "{README.md,CHANGELOG.md,docs/**,package.json,package-lock.json,plugin/package.json,plugin/manifest.json,release-please-config.json,.release-please-manifest.json}"
+    - path: "{README.md,CHANGELOG.md,docs/**,package.json,pnpm-lock.yaml,plugin/package.json,plugin/manifest.json,release-please-config.json,.release-please-manifest.json}"
       instructions: >-
         Install, release and packaging files. Flag install or release documentation that no
         longer matches the package files (a removed lock file changes the install command), and a
