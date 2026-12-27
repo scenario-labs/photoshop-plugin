@@ -57,7 +57,7 @@ test("it names every tool of the catalog", () => {
 
 test("every error type it names exists", () => {
   const known = new Set(JSON.stringify(errors).match(/[A-Z][A-Za-z]+/g));
-  const named = new Set([...body.matchAll(/`([A-Z][a-z]+(?:[A-Z][A-Za-z]*)+)`/g)].map((m) => m[1]));
+  const named = new Set([...body.matchAll(/`([A-Z][a-z]+[A-Z][A-Za-z]*)`/g)].map((m) => m[1]));
   assert.ok(named.size >= 20, `${named.size} types found`);
   assert.deepEqual([...named].filter((n) => !known.has(n)), []);
 });
