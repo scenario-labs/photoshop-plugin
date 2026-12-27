@@ -1,6 +1,6 @@
 # AGENTS.md
 
-How to build, test and change this repository. Read [docs/spec/SPEC.md](docs/spec/SPEC.md) section 2 (architecture, link and pairing) and [docs/spec/MCP.md](docs/spec/MCP.md) before changing the link or the tools.
+How to build, test and change this repository. `.claude/CLAUDE.md` links here. Read [docs/spec/SPEC.md](docs/spec/SPEC.md) section 2 (architecture, link and pairing) and [docs/spec/MCP.md](docs/spec/MCP.md) before changing the link or the tools.
 
 Claims here are marked *verified live* (in Photoshop), *tested automated* (Node, no Photoshop) or *not tested*.
 

@@ -1,0 +1,24 @@
+# Code owners: requested reviewers, not permissions. The maintainer reviews
+# every path; the platform team joins on release files, repository automation,
+# licence and security texts. Paths are root-anchored and the last matching
+# line wins, so each path line names the maintainer again.
+
+# Every path
+*                                @hervenivon
+
+# Release version and changelog files
+/CHANGELOG.md                    @hervenivon @scenario-labs/platform
+/.release-please-manifest.json   @hervenivon @scenario-labs/platform
+/plugin/manifest.json            @hervenivon @scenario-labs/platform
+/helper/package.json             @hervenivon @scenario-labs/platform
+/helper/npm-shrinkwrap.json      @hervenivon @scenario-labs/platform
+
+# Release machinery and repository automation
+/release-please-config.json      @hervenivon @scenario-labs/platform
+/.github/                        @hervenivon @scenario-labs/platform
+/tools/release/                  @hervenivon @scenario-labs/platform
+
+# Licence and security texts
+/LICENSE                         @hervenivon @scenario-labs/platform
+/SECURITY.md                     @hervenivon @scenario-labs/platform
+/TRADEMARKS.md                   @hervenivon @scenario-labs/platform
