@@ -8,7 +8,7 @@ license: MIT
 
 ## Overview
 
-Scenario for Photoshop is an open-source UXP plugin for Photoshop 2026 (27.x), licensed MIT, at
+Scenario for Photoshop is an open-source UXP plugin for Photoshop 2026 or later, licensed MIT, at
 [github.com/scenario-labs/photoshop-plugin](https://github.com/scenario-labs/photoshop-plugin). Its
 local MCP server, `scenario-photoshop`, is started by the agent client and reaches the plugin's
 panel over a local link. It holds no Scenario key: jobs run with the account signed in to the panel.
@@ -24,10 +24,11 @@ and `tools/list` give every argument and field.
 - Photoshop craft by script (masks, adjustments, measured gates, audits, exported copies) is the
   `scenario-photoshop-expert` skill's work. Send every Scenario step in this server's lanes through
   it, never through another Photoshop bridge, except where an expert skill says the plugin cannot
-  land the result.
-- If a sibling skill named here is missing from your available skills, ask the user to install it
-  (`npx skills add scenario-labs/skills --skill <name>`); unattended, proceed from tool schemas and
-  flag the gap.
+  land the result. It is an expert tool that installs locally, so `skill_get` cannot fetch it: ask
+  the user to install it when it is missing; unattended, proceed without it and flag the gap.
+- If a sibling skill named here is missing from your available skills, load it with `skill_get`
+  (Scenario MCP) or ask the user to install it (https://github.com/scenario-labs/skills#install);
+  unattended, proceed from tool schemas and flag the gap.
 
 ## Setup
 
@@ -37,6 +38,11 @@ the pairing token in `~/.config/scenario-photoshop/token` and registers a server
 token. Claude Desktop: **Get the extension**, then paste the token from **Copy token**. Restart the
 client, then call `scenario_status`.
 
+- The helper is not on npm yet, so a copied command that starts `npx -y @scenario-labs/photoshop-mcp`
+  fails with a 404, and the Claude Desktop extension comes with the first published release. Until
+  then the user clicks **Copy token** and runs, from a checkout of the plugin's repository,
+  `pbpaste | node helper/bin/scenario-photoshop.js setup <client> --local --token-stdin` (`<client>`
+  is `claude-code`, `codex`, `cursor` or `claude-desktop`; `pbpaste` is macOS).
 - The token is a secret: never paste it, or a copied command, into an issue, transcript or
   screenshot. **Copy JSON** and **Copy TOML** entries for other clients go in a user-level config,
   never in a project file that may be committed.
