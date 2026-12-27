@@ -331,4 +331,6 @@ test("Windows arguments: quotes and backslashes read back as written", () => {
   assert.equal(winArg('say "hi"'), '"say \\"hi\\""');
   assert.equal(winArg('a\\"b'), '"a\\\\\\"b"', "a backslash before a quote is doubled");
   assert.equal(winArg(""), '""');
+  assert.equal(winArg("C:\\Users\\R&D\\node.exe"), '"C:\\Users\\R&D\\node.exe"', "a cmd.exe metacharacter is quoted");
+  for (const c of ["|", "<", ">", "^", "(", ")"]) assert.equal(winArg(`a${c}b`), `"a${c}b"`, `${c} is quoted`);
 });

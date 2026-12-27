@@ -91,11 +91,15 @@ function showCall(call) {
   return [call.cmd, ...call.args].map(shellQuote).join(" ");
 }
 
-// One argument for a Windows command line, quoted as the C runtime reads it:
-// backslashes are literal unless they precede a quote, so the backslashes
-// before a quote and at the end (before the closing quote) are doubled.
+// One argument for a Windows command line, run through cmd.exe (shell: true).
+// Quoted when it holds whitespace, a quote or a cmd.exe metacharacter
+// (& | < > ^ ( )), which cmd.exe and a .cmd shim's %* leave alone inside
+// quotes. Inside, as the C runtime reads it: backslashes are literal unless
+// they precede a quote, so the backslashes before a quote and at the end
+// (before the closing quote) are doubled. A Windows path holds no quote;
+// % still expands an environment variable, quoted or not.
 function winArg(a) {
-  if (a && !/[\s"]/.test(a)) return a;
+  if (a && !/[\s"&|<>^()]/.test(a)) return a;
   return `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`;
 }
 

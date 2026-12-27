@@ -664,7 +664,7 @@ ${body}
 // ---------------------------------------------------------------- checks
 
 function check(full, outDir, label, problems, later = []) {
-  const html = full.replace(/<script\b[\s\S]*?<\/script[^>]*>/gi, " ");
+  const html = full.replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, " ");
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   for (const m of html.matchAll(/href="#([^"]*)"/g)) if (m[1] && !ids.has(m[1])) problems.push(`${label}: link #${m[1]} has no target`);
   for (const m of html.matchAll(/\s(?:src|href)="([^"#][^"]*)"/g)) {
@@ -679,7 +679,7 @@ function check(full, outDir, label, problems, later = []) {
     const ok = m[1] === GITHUB_REF ? inRepo(m[2]) : fs.existsSync(path.join(ROOT, m[2]));
     if (!ok) problems.push(`${label}: GitHub link to a file not in the repository${m[1] === GITHUB_REF && TREE ? ` at ${TREE}` : ""}: ${m[2]}`);
   }
-  const text = html.replace(/<script\b[\s\S]*?<\/script[^>]*>|<style\b[\s\S]*?<\/style[^>]*>/gi, " ");
+  const text = html.replace(/<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>/gi, " ");
   if (EM_DASH.test(text)) problems.push(`${label}: em dash`);
   if (/\/Users\/|\/home\/[a-z]|[A-Z]:\\Users\\/.test(text.replace(/data:[^"]+/g, ""))) problems.push(`${label}: machine path`);
   for (const m of text.replace(/data:[^"]+/g, "").matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/g)) {
