@@ -106,6 +106,8 @@ Expand by sides (`expand` {left, top, right, bottom}) only with a model whose `m
 `expand_route: "mask"`; `position` and `exact_size` models take {aspect, anchor}. `anchor` is where
 the original sits (`left` grows the canvas to the right); `exact_size` models keep it centered.
 
+An upscale lands at the result's size, whatever box `target` shows in the plan.
+
 A landing is named "Scenario agent: <action>" in History. A trained model is never the model called.
 `list_models(source: "trained")` gives its `base_model_ids`: call a base with the trained model in
 `loras` and `lorasScale` (a LoRA) or in `modelId` (a composition).
@@ -116,8 +118,11 @@ A landing is named "Scenario agent: <action>" in History. A trained model is nev
    `needs_upload`. `price_kind` is `exact`, `range` (`cu_cost_exact` to `cu_cost_max`) or `from`
    (`cu_cost_exact` at least, no upper bound).
 2. Tell the user the price as its kind reads, and say when `no_refund` is true. Stop until they say
-   yes. Unattended, report the quote and stop: no gate here is ever passed without the user.
-3. `needs_upload: true` means the price leaves an input out. Upload it, then quote again.
+   yes. A yes given in advance inside a stated cap covers each quote under it; the panel's card
+   still applies. Unattended, report the quote and stop: no gate here is ever passed without the
+   user.
+3. `needs_upload: true` means the price leaves an input out. Upload it, then quote again. An
+   `InvalidParameter` saying no blank stand-in can price an input means the same.
 4. `generate` takes only `lane`, `model_id`, `parameters` (as quoted), `quote_id`, `approved_cost`
    equal to `cu_cost_exact` character for character, and an `idempotency_key` of your own (8 to 128
    characters). The quote already holds the capture and `takes`. A yes that comes after 120 s needs
@@ -196,7 +201,9 @@ Errors that set the next step:
    `pending_approval`; the user clicks **Apply**; poll `job_status` until `application.state` is
    `committed`, and stop on `dismissed`, `expired` or `rolled_back` (nothing landed; tell the user,
    and after `rolled_back` prepare again). No `outside_check` comes back then: check outside the
-   selection yourself (`preview_document`, or the expert toolkit's diff).
+   selection yourself (`preview_document`, or the expert toolkit's diff). Either way the mask is
+   feathered 2 px, with no argument to turn it off: the layer reaches about 3 px past the selection,
+   and the selection grows with it. Never call the landing pixel-exact outside.
 
 ## Common mistakes
 
@@ -221,7 +228,8 @@ Errors that set the next step:
   which the check flags but does not remove. A take that did not line up lands unmasked for manual
   alignment, and apply's `notes` says so: tell the user.
 - Asking the user to Apply blind. The proposal card shows no picture of the result: show the takes
-  from `inspect_result_previews` in your reply first.
+  from `inspect_result_previews` in your reply first. When it returns no image (a large JPEG
+  result), say so before Apply, then check with `preview_document` after landing.
 - An `image` result on a canvas larger than the model's output: landing scales it up to the box.
   Compare `model_schema`'s `size_inputs` with the canvas, and pick a model that reaches it when
   detail matters.
