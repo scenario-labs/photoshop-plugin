@@ -56,11 +56,11 @@ jobs:
           config="$RUNNER_TEMP/links/lychee.toml"
           if [ -n "$BYPASS" ]; then
             ( umask 077
-              printf 'exclude = ["^http://([^/@]*@)?www\\\\.scenario\\\\.com"]\n[hosts."www.scenario.com"]\nheaders = { "x-sc-bypass" = %s }\n' \
+              printf 'exclude = ["^http://([^/@]*@)?www\\\\.scenario\\\\.com([:/?#]|$)"]\n[hosts."www.scenario.com"]\nheaders = { "x-sc-bypass" = %s }\n' \
                 "$(jq -rn 'env.BYPASS | @json')" > "$config" )
           else
             echo "::notice::No LANDING_FIREWALL_CHALLENGE secret: links to www.scenario.com are not checked."
-            printf 'exclude = ["^https://www\\\\.scenario\\\\.com"]\n' > "$config"
+            printf 'exclude = ["^https://www\\\\.scenario\\\\.com([:/?#]|$)"]\n' > "$config"
           fi
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
