@@ -17,6 +17,6 @@
     "handbook": "node tools/handbook/build.js"
   },
   "devDependencies": {
-    "ws": "8.22.1"
+    "ws": "8.23.4"
   }
 }

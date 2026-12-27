@@ -1,6 +1,6 @@
 {
   "name": "@scenario-labs/photoshop-mcp",
-  "version": "0.7.1",
+  "version": "0.9.1",
   "description": "Local MCP server (stdio) that links agent clients to the Scenario plugin in Adobe Photoshop",
   "license": "MIT",
   "repository": {
@@ -21,6 +21,6 @@
     "src/"
   ],
   "dependencies": {
-    "ws": "8.22.1"
+    "ws": "8.23.4"
   }
 }

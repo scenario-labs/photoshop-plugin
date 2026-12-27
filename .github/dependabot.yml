@@ -16,7 +16,7 @@ updates:
     labels: ["dependencies"]
     commit-message:
       prefix: "ci(deps)"
-  # What the helper runs on: the workspace lock (package-lock.json, with the
+  # What the helper runs on: the workspace lock (pnpm-lock.yaml, with the
   # helper/ and plugin/ packages) and the helper's own npm-shrinkwrap.json.
   # Both locks must move together (test/unit/supply-chain.test.js), so each
   # dependency is bumped in both directories in one pull request.

@@ -4,9 +4,9 @@ This page describes what the Scenario plugin for Adobe Photoshop and its local S
 
 Status: written against the v1 specification ([docs/spec/SPEC.md](docs/spec/SPEC.md)). It is checked against the released build before each release. It sits at the root of the repository so the panel's About link points to one short path.
 
-## In the current development build (0.7.1)
+## In the current version
 
-This build does less than the release described below. Each line is marked *verified live* (Photoshop 27.11 on macOS), *tested automated* (Node test suite with a mock of Scenario's API and a fake Photoshop) or *not tested*.
+This version does less than the v1 release described below. Each line is marked *verified live* (Photoshop 27.11 on macOS), *tested automated* (Node test suite with a mock of Scenario's API and a fake Photoshop) or *not tested*.
 
 - **Sign in with Scenario**: the plugin asks Scenario's identity provider (`https://clerk.scenario.com`) for a sign-in code, then for tokens once you approve in your browser, then for new tokens when they expire, sending the plugin's public application id, never a password or a secret. Sign out asks it to revoke the sign-in. The tokens' answer names your account's email, shown in the panel. The plugin reads your teams and projects from Scenario's API to let you choose one. *Tested automated* against a mock identity provider; *verified live* against a development instance (see [Known limitations](docs/KNOWN_LIMITATIONS.md)).
 - **Sent to Scenario's API** (`https://api.cloud.scenario.com`), with your key and secret as HTTP Basic, or with a browser sign-in's access token and the chosen project's id: the sign-in reads; the model list and schemas; price checks (prompt, model, settings; a blank stand-in image where a price needs one); and, when you click an action's priced button, the paid request (prompt, model, settings) and its images, uploaded through the API only, each under 4,000,000 bytes as sent. Then job status and result records while a job runs. To resolve a job left Unknown (Photoshop closed or the connection dropped while it was being sent), the plugin reads the project's jobs created from 10 minutes before the click to 60 minutes after it, and the prompt text of those jobs, to find the one that matches; it reads them only when you open that job in Jobs, ask it to check again, or mark it not sent. *Tested automated*; *verified live* for the actions listed in the [User Guide](docs/USER_GUIDE.md#actions).
@@ -111,6 +111,10 @@ Layer metadata travels with the PSD when you share it. It never contains your ke
 - **Agents may run Photoshop commands** (off by default, turns off when Photoshop quits): agents can run batchPlay commands on the document in front: layers, selections, masks, adjustments, filters and transforms, one undoable History step per call. Commands outside an allow-list are refused, including any that save, close, export or print, create documents, play Actions, run scripts, use Adobe's generative features or change Photoshop's settings. Allowed commands include Select Subject (`autoCutout`), with the same note. Path values, and the document properties that can record file paths, are removed from what these commands return.
 - Through the local server, agents can never read your key, secret or pairing token, save, close or export documents, resolve uncertain jobs, approve their own spending or uploads, cancel jobs they did not start, or upload files you did not choose and the plugin did not make.
 - Settings > Connect an AI agent > **Activity log** lists every agent preview read, upload, spend and document change.
+
+## The website
+
+photoshop.scenario.com counts downloads of the plugin's package. For each download of a `.ccx` from the site, it sends Scenario's analytics service (PostHog, US) one anonymous event: the version downloaded, the kind of client (browser, script, crawler or other) and the country the site's host reads from the connection. It keeps no IP address, sets no cookie and gives each event a new random identifier. The plugin itself sends no analytics.
 
 ## Terms and contact
 

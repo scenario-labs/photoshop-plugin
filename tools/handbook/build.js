@@ -119,9 +119,24 @@ function imageSize(file) {
 
 const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".svg": "image/svg+xml", ".mp4": "video/mp4" };
 
+// The commit the handbook names: HANDBOOK_COMMIT when Publish site builds a
+// release's docs on main's checkout, else the checkout's own.
 function gitInfo() {
+  if (process.env.HANDBOOK_COMMIT) return process.env.HANDBOOK_COMMIT;
   const r = spawnSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" });
   return r.status === 0 ? r.stdout.trim() : "";
+}
+
+// Whether a repository file exists where the handbook's links point. Publish
+// site builds a release's docs on main's checkout, so it names the release's
+// commit in HANDBOOK_TREE and the files are looked up there: a file on main
+// may not be in the release. Otherwise the checkout is that tree: main, or
+// the release commit in the release workflow, whose HANDBOOK_GITHUB_REF tag
+// does not exist yet while the release is a draft.
+const TREE = process.env.HANDBOOK_TREE || "";
+function inRepo(target) {
+  if (!TREE) return fs.existsSync(path.join(ROOT, target));
+  return spawnSync("git", ["cat-file", "-e", `${TREE}:${target}`], { cwd: ROOT }).status === 0;
 }
 
 function formatDate(d) {
@@ -234,7 +249,7 @@ class Renderer {
       if (frag) return this.anchor(target, frag, href, file);
       if (this.ctx.fileHome[target]) return `#${this.ctx.fileHome[target]}`;
     }
-    if (!fs.existsSync(path.join(ROOT, target))) this.ctx.problems.push(`${file}: link to a missing file ${href}`);
+    if (!inRepo(target)) this.ctx.problems.push(`${file}: link to a missing file ${href}${TREE ? ` in ${TREE}` : ""}`);
     return BLOB + target + (frag ? `#${frag}` : "");
   }
 
@@ -491,7 +506,7 @@ function downloads(meta, mode) {
   const link = (file, text) => (mode === "web" ? `<a href="${file}">${text}</a>` : `<strong>${text}</strong> (<code>${file}</code>)`);
   return `<ul>
 <li>This handbook, ${meta.version}: ${meta.pdf ? `${link(meta.pdfName, "PDF for print, A4")} and ` : ""}${link(meta.htmlName, "one HTML file that works offline")}.</li>
-<li>The plugin is not on the Adobe Marketplace yet. Build the <code>.ccx</code> from the source and install it as described in <a href="#install">Install</a>.</li>
+<li>The plugin is not on the Adobe Marketplace yet. Download the <code>.ccx</code> package of the latest release from <a href="https://photoshop.scenario.com/download/latest" rel="noopener">photoshop.scenario.com/download/latest</a> and install it as described in <a href="#install">Install</a>.</li>
 <li>The agent helper is not on npm yet. Agent clients run it from a checkout; see <a href="#agents">Agents (Scenario MCP)</a>.</li>
 <li>Source code, issues and the changelog: <a href="${REPO_URL}" rel="noopener">github.com/scenario-labs/photoshop-plugin</a>, MIT license.</li>
 </ul>`;
@@ -558,7 +573,7 @@ ${html}
 <div class="cover-logo">${logo}</div>
 <div class="cover-main"><p class="eyebrow">Handbook</p><h1 class="cover-title">Scenario for Photoshop</h1><p class="cover-sub">${lede ? r.inline(lede.text, "README.md") : ""}</p></div>
 ${heroImg ? `<img class="cover-img" src="${esc(heroImg.src)}" alt="">` : ""}
-<dl class="cover-meta"><div><dt>Version</dt><dd>${meta.version}, development build</dd></div><div><dt>Date</dt><dd>${meta.date}</dd></div><div><dt>Photoshop</dt><dd>2026 (27.x), tested on 27.11 on macOS</dd></div></dl>
+<dl class="cover-meta"><div><dt>Version</dt><dd>${meta.version}</dd></div><div><dt>Date</dt><dd>${meta.date}</dd></div><div><dt>Photoshop</dt><dd>2026 (27.x), tested on 27.11 on macOS</dd></div></dl>
 </section>`;
 
   const notes = `<div class="notes">
@@ -598,7 +613,7 @@ ${printToc}
 <header class="topbar">
 <div class="bar">
 <a class="brand" href="#top" aria-label="Scenario for Photoshop, top of the handbook">${logo}<span class="product">for Photoshop</span></a>
-<span class="version" title="Development build">${meta.version}</span>
+<span class="version" title="Version">${meta.version}</span>
 <div class="search" role="search">
 <label class="visually-hidden" for="q">Search the handbook</label>
 <input id="q" type="search" placeholder="Search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="q-results" aria-autocomplete="list">
@@ -647,8 +662,12 @@ function check(full, outDir, label, problems, later = []) {
     if (/^(https?:|mailto:|data:)/.test(u) || later.includes(u)) continue;
     if (!fs.existsSync(path.join(outDir, u))) problems.push(`${label}: ${u} does not resolve`);
   }
-  for (const m of html.matchAll(/href="(https:\/\/github\.com\/scenario-labs\/photoshop-plugin\/blob\/[^/]+\/([^"#]+))/g)) {
-    if (!fs.existsSync(path.join(ROOT, m[2]))) problems.push(`${label}: GitHub link to a file not in the repository: ${m[2]}`);
+  // Links at the handbook's own ref are checked where resolve() checked them
+  // (HANDBOOK_TREE, the release, in Publish site); links a doc spells out at
+  // another ref, in the checkout.
+  for (const m of html.matchAll(/href="https:\/\/github\.com\/scenario-labs\/photoshop-plugin\/blob\/([^/]+)\/([^"#]+)/g)) {
+    const ok = m[1] === GITHUB_REF ? inRepo(m[2]) : fs.existsSync(path.join(ROOT, m[2]));
+    if (!ok) problems.push(`${label}: GitHub link to a file not in the repository${m[1] === GITHUB_REF && TREE ? ` at ${TREE}` : ""}: ${m[2]}`);
   }
   const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, " ");
   if (EM_DASH.test(text)) problems.push(`${label}: em dash`);
@@ -745,7 +764,7 @@ function build(opts) {
     fs.copyFileSync(abs, dest);
   }
   // No CNAME: .github/workflows/pages.yml publishes this under /handbook/ of
-  // the site in site/, which holds the domain.
+  // the site, whose domain the Vercel proxy in tools/site_proxy/ holds.
   fs.writeFileSync(path.join(opts.out, "index.html"), web);
   const single = page(meta, chapters, docs, "single");
   fs.writeFileSync(path.join(opts.out, meta.htmlName), single);
