@@ -63,6 +63,16 @@ To build the package yourself instead (Node.js 20 or later and pnpm), run `pnpm 
 
 The full walkthrough, with every action, is in the [User Guide](docs/USER_GUIDE.md#quick-start).
 
+## Agent skill
+
+`skills/scenario-photoshop/` teaches an agent to work through this plugin's local server: setup, the switches and cards, the tools in call order, the money contract and the landings. Install it with the skills CLI:
+
+```sh
+npx skills add scenario-labs/photoshop-plugin --skill scenario-photoshop
+```
+
+The Photoshop expert skills and the Scenario skills it names install from [scenario-labs/skills](https://github.com/scenario-labs/skills#install).
+
 ## Guides
 
 - [User Guide](docs/USER_GUIDE.md): every action with before and after pictures, selection edits, references, styles and trained models, Library, Jobs, prices and approvals, settings, troubleshooting.
