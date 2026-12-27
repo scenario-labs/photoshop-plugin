@@ -44,7 +44,8 @@ jobs:
       # (429). With the LANDING_FIREWALL_CHALLENGE secret, lychee sends it as
       # the x-sc-bypass header to that host only, from a config written in the
       # runner's temporary folder. lychee picks a host's headers by hostname,
-      # whatever the scheme, so plain http:// links to that host are excluded:
+      # whatever the scheme, so plain http:// links to that host are excluded,
+      # with or without user information before the host:
       # the header would go out unencrypted before any redirect to https.
       # Without the secret (pull requests from forks and from Dependabot get
       # no secrets), that host is skipped.
@@ -55,7 +56,7 @@ jobs:
           config="$RUNNER_TEMP/links/lychee.toml"
           if [ -n "$BYPASS" ]; then
             ( umask 077
-              printf 'exclude = ["^http://www\\\\.scenario\\\\.com"]\n[hosts."www.scenario.com"]\nheaders = { "x-sc-bypass" = %s }\n' \
+              printf 'exclude = ["^http://([^/@]*@)?www\\\\.scenario\\\\.com"]\n[hosts."www.scenario.com"]\nheaders = { "x-sc-bypass" = %s }\n' \
                 "$(jq -rn 'env.BYPASS | @json')" > "$config" )
           else
             echo "::notice::No LANDING_FIREWALL_CHALLENGE secret: links to www.scenario.com are not checked."
