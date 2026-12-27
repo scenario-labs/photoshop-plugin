@@ -1244,7 +1244,7 @@ The Photoshop skills pack in `scenario-labs/skills` (`skills/dcc/photoshop/`) ha
 | `scenario-photoshop-mockups` | Designs land through the plugin | Placeholder fit, warp, lighting, Displace |
 | `scenario-photoshop-game-art` | Textures land through the plugin | Tile checks, texture export, 9-slice |
 
-- A new core skill `scenario-photoshop` at `skills/scenario-photoshop/`, next to `skills/scenario-blender/`, teaches agents the local server: setup, tool order (read the document, pick and price, generate, wait, prepare, apply, check), the money rules, placement rules, the switches, and common mistakes. It is updated in the same release cycle as any tool change.
+- The skill `scenario-photoshop`, in this repository at `skills/scenario-photoshop/`, teaches agents the local server: setup, tool order (read the document, pick and price, generate, wait, prepare, apply, check), the money rules, placement rules, the switches, and common mistakes. It changes in the same pull request as the tool it describes, and `test/unit/published-skill.test.js` holds it to `shared/catalog.json` and `shared/errors.json`.
 - With `execute_batchplay` (v1, behind its switch), toolkit steps whose Action Manager events are on the allow-list can run inside the plugin, which also makes them work on Windows. Porting the toolkits to batchPlay is v1.1 work in the skills repo, and grows the allow-list one tested event at a time.
 - **Bundling.** The plugin does not bundle or install skills. Connect a client shows `npx skills add scenario-labs/skills` as a copy command. Reasons: skills ship on their own cycle, a bundled copy would drift, and the plugin cannot write to client skill folders without broad file access.
 
