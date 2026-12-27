@@ -7,7 +7,7 @@ Scenario for Photoshop is an open-source Photoshop plugin and local agent helper
 - Start with the [User Guide](docs/USER_GUIDE.md), including [Troubleshooting](docs/USER_GUIDE.md#troubleshooting), and [Known limitations](docs/KNOWN_LIMITATIONS.md) for what this build does not do yet.
 - For agents (Claude Code, Codex, Cursor, Claude Desktop), see [Agents and the Scenario MCP](docs/MCP.md).
 - For models, Creative Units and account settings, see the [Scenario Knowledge Base](https://help.scenario.com).
-- For changes between builds, read the [changelog](CHANGELOG.md). Nothing is released yet: every build is a development build.
+- For release changes, read the [changelog](CHANGELOG.md) and the [releases](https://github.com/scenario-labs/photoshop-plugin/releases).
 
 ## Bugs, change requests and questions
 
