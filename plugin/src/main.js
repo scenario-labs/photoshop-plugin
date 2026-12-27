@@ -207,6 +207,8 @@ function boot(env) {
   var controller = null;
   var createView = null;
   var picker = null;
+  // The action All models was opened from (create-view.js openPicker).
+  var pickerFor = null;
   var link = null;
   var diagnostics = null;
   var quotes = null;
@@ -556,7 +558,7 @@ function boot(env) {
       host: host,
       log: logger.log,
       onChoose: function (row) {
-        if (controller) controller.chooseModel(row);
+        if (controller) controller.chooseModel(row, pickerFor);
       },
       onClose: function () {
         if (createView) createView.render();
@@ -622,6 +624,8 @@ function boot(env) {
       log: logger.log,
       global: env.global,
       openPicker: function (lane) {
+        // A pick is for the action the picker was opened from.
+        pickerFor = controller ? controller.state().action : null;
         if (picker) picker.open(mapMod.laneTab(lane || "image"), lane);
       },
       openSettings: function () {

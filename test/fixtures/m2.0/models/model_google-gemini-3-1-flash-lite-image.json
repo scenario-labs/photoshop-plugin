@@ -1,0 +1,107 @@
+{
+  "model": {
+    "id": "model_google-gemini-3-1-flash-lite-image",
+    "name": "Gemini 3.1 Lite",
+    "shortDescription": "Make or edit images from text and up to 14 reference images. The lighter Gemini image model: thinking Minimal for faster drafts or High for more planning.",
+    "type": "custom",
+    "privacy": "public",
+    "capabilities": [
+      "txt2img",
+      "img2img"
+    ],
+    "tags": [
+      "Google",
+      "Nano Banana",
+      "image-edit",
+      "reference-images",
+      "sc:third-party"
+    ],
+    "status": "trained",
+    "createdAt": "2026-07-01T10:40:38.743Z",
+    "inputs": [
+      {
+        "description": "Describe the image you want to create, or how to edit your reference images. Plain, natural language works well.",
+        "label": "Prompt",
+        "maxLength": 250000,
+        "name": "prompt",
+        "costImpact": false,
+        "prompt": true,
+        "required": {
+          "always": true
+        },
+        "type": "string",
+        "promptSpark": true
+      },
+      {
+        "description": "Images to guide the style or content, or to edit (up to 14).",
+        "kind": "image",
+        "label": "Reference images",
+        "maxLength": 14,
+        "name": "referenceImages",
+        "costImpact": true,
+        "parent": true,
+        "type": "file_array"
+      },
+      {
+        "allowedValues": [
+          "21:9",
+          "16:9",
+          "3:2",
+          "4:3",
+          "5:4",
+          "1:1",
+          "4:5",
+          "3:4",
+          "2:3",
+          "9:16",
+          "auto"
+        ],
+        "description": "The shape of the image. Auto picks a fitting shape for you.",
+        "default": "auto",
+        "group": "Settings",
+        "label": "Aspect Ratio",
+        "name": "aspectRatio",
+        "costImpact": false,
+        "type": "string"
+      },
+      {
+        "allowedValues": [
+          "MINIMAL",
+          "HIGH"
+        ],
+        "description": "How much reasoning effort the model puts into the image. High gives the best results; Minimal is fastest.",
+        "default": "HIGH",
+        "group": "Settings",
+        "label": "Thinking Level",
+        "name": "thinkingLevel",
+        "costImpact": false,
+        "type": "string"
+      },
+      {
+        "description": "How many images to create from the same prompt.",
+        "default": 1,
+        "group": "Settings",
+        "label": "Image Count",
+        "max": 4,
+        "min": 1,
+        "name": "numOutputs",
+        "costImpact": true,
+        "step": 1,
+        "type": "number"
+      }
+    ],
+    "uiConfig": {
+      "selects": {
+        "thinkingLevel": {
+          "MINIMAL": "Minimal - Fastest",
+          "HIGH": "High - Best Reasoning"
+        },
+        "aspectRatio": {
+          "auto": "Auto"
+        }
+      }
+    },
+    "custom": true,
+    "source": "other"
+  }
+}

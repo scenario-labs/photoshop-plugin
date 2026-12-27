@@ -659,7 +659,7 @@ This build offers **Approve**, **Decline**, **Place**, **Open as document**, **R
 | Step | What the person does | Target |
 |---|---|---|
 | 1 | Double-clicks the downloaded `.ccx`; Creative Cloud installs it | 20 s |
-| 2 | Starts Photoshop, or restarts it if it was open (the command-line installer's install took effect at the next launch on 27.11, verified live; double-click install not tested) | 25 s |
+| 2 | Starts Photoshop, or restarts it if it was open (verified live: on macOS the install took effect at the next launch, with the command-line installer on 27.11 and double-click on 28.0; on Windows 11 with 28.0, double-click showed the panel without a restart) | 25 s |
 | 3 | Opens Plugins > Scenario | 5 s |
 | 4 | Clicks **Create an API key**; the browser opens Scenario's "API keys and scopes" article, which leads to Settings > Organization > API Keys; they create a Project key with the Editor role, optionally with a CU limit (section 4.2), and copy the key and secret | 40 s |
 | 5 | Pastes them and clicks **Save and test** (two free calls, section 4.2) | 10 s |
@@ -1181,7 +1181,7 @@ The full tool reference is [MCP.md](MCP.md). This section states the shape.
 
 1. **The Blender plugin's names where the semantics match**: `list_models`, `model_schema`, `estimate_cost`, `generate`, `job_status`, `wait_for_job`, `list_local_jobs`, `list_generations`, `recover_local_job` (with its `cancel` action for running jobs), `recover_cloud_job`, `cancel_prepared_job`, `upload_reference`, `reference_upload_status`, `inspect_result_previews`, `prepare_result_application`, `apply_result_application`, `list_assets`, `search_assets`, `list_collections`. `capture_reference` is similar but only captures; the upload is `upload_reference`. Photoshop tools are verb-first in the same style: `document_summary`, `layer_detail`, `preview_document`, `select_layers`, `set_selection`, `remove_scenario_layers`, `execute_batchplay`.
 2. **Pinned enums.** One `lane` enum for every tool that takes a lane: `image`, `edit`, `upscale`, `expand`, `remove_background` in v1 (v1.1 adds `vectorize`, `layers`, `segment`, `maps`, `video`). Trained models run with lane `image` or `edit`. Job statuses are the snake_case machine values of section 2.5. MCP.md section 2 lists every enum.
-3. **Small definitions**: a test caps `tools/list` at 40,000 characters and each description at 2,500.
+3. **Small definitions**: the shared MCP standard of Scenario plug-ins (descriptions of at most 2,048 characters with a `Returns:` line, every parameter described in its `inputSchema`), checked in CI on a snapshot of `tools/list`; a test also caps `tools/list` at 40,000 characters.
 4. **Every mutating tool reports what changed**: layer ids and names, History state name, check results, files written. A call that changed nothing returns an error that says so.
 5. **No dialogs.** Anything that would open a Photoshop dialog returns an error with the reason.
 6. **`null` means omitted.** Optional fields have defaults.
@@ -1321,7 +1321,7 @@ One schema, shared with the skills: namespace `https://scenario.com/ns/photoshop
 
 ### 10.2 Install
 
-- Double-click the `.ccx`: Creative Cloud desktop installs it after a "not verified" warning (documented; not tested). Whether Photoshop then needs a restart is measured in M3.
+- Double-click the `.ccx`: Creative Cloud desktop shows "Install 'Scenario' plugin", a third-party developer warning that says the operating system may ask for an administrator password, and installs it on **OK**; Photoshop shows the plugin after a restart on macOS, at once on Windows (verified live on 28.0 on both, 2026-11-17).
 - Command line: the Unified Plugin Installer Agent installs and removes a `.ccx` with no admin or "not verified" prompt, effective at the next Photoshop launch (verified live (27.11) on a machine with Developer Mode on; without Developer Mode, assumed, M8). The guide gives the exact commands for macOS and Windows.
 
 ### 10.3 Versioning
