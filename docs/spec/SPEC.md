@@ -102,7 +102,7 @@ A UXP plugin (panel plus startup code) and a small Node helper process. Nothing 
 | UXP cannot listen on a port | An outside process serves agents; the panel dials out to it | documented for UXP in Premiere Pro; no listener API found in Photoshop (assumed, M1) |
 | Photoshop listens on no TCP port of its own | There is no Adobe bridge to reuse | verified live (27.11) |
 | `ws://localhost:<port>` and `ws://localhost` connect; every `ws://127.0.0.1` form is refused, synchronously, by the WebSocket constructor | Manifest entry and URL use `localhost`; the constructor is wrapped | verified live (27.11) |
-| The UXP WebSocket sends `Origin: file://` and a `User-Agent` starting with `WebSocket++` | The helper's allow-list for the plugin role (section 2.6) | verified live (27.11), recorded by a local relay; 26.9 to 27.10 assumed (26.x pass) |
+| The UXP WebSocket sends `Origin: file://` and a `User-Agent` starting with `WebSocket++` on macOS; on Windows it sends `Origin: file://` and no `User-Agent` header | The helper's allow-list for the plugin role (section 2.6) | macOS: verified live (27.11), recorded by a local relay; 26.9 to 27.10 assumed (26.x pass). Windows: verified live (28.0), header capture only: every handshake sent `Origin`, `Sec-WebSocket-Key`, `Connection`, `Upgrade`, `Sec-WebSocket-Version`, `Host` (`localhost:9890`, dialed over `::1`) and `Cache-Control`; 27.11 on Windows assumed the same (the same refusal was reported there); the link past the headers not tested |
 | `loadEvent: "startup"` runs plugin code at launch with the panel closed; the socket connected 4 to 5 s after launch | Jobs resume and agents connect without the panel open | verified live (27.11) |
 | HTTPS from a plugin to `api.cloud.scenario.com` works | All Scenario calls run in the plugin | verified live (27.11) with a dev plugin that declared all domains; the release manifest's exact list is checked in M1 |
 | `process.env` exists and is empty | The plugin cannot read environment variables (section 4.4) | verified live (27.11) |
@@ -276,8 +276,9 @@ Basis: the eight Scenario job statuses and the job's `metadata.error` and `metad
 10. **Catalog.** The helper serves `tools/list` from the catalog packaged with it, so a client sees the full list even when Photoshop is closed. Calls without a plugin return `NotConnected: open Photoshop with the Scenario plugin installed`. If the plugin's catalog hash differs, calls to tools the plugin does not know return `VersionMismatch` with both versions.
 
 Checks before the challenge, at the owner:
-- The `Host` header names `localhost:9890`, `127.0.0.1:9890` or `[::1]:9890`. The local relay did not record the Host the UXP WebSocket sends; M1 logs it.
-- A plugin connection carries exactly `Origin: file://` and a `User-Agent` starting with `WebSocket++`. A peer connection carries no `Origin`. Anything else, `Origin: null` included, is closed. That browsers never send `Origin: file://` is assumed: 12.1 tests pages opened from a `file://` URL in a Chromium-based browser and in Safari. A page cannot set the WebSocket `User-Agent`, and the proof is the real gate either way.
+- The `Host` header names `localhost:9890`, `127.0.0.1:9890` or `[::1]:9890`. The UXP WebSocket sent `localhost:9890` on macOS (27.11) and on Windows (28.0, dialed over `::1`), both verified live.
+- A plugin connection carries exactly `Origin: file://` and either a `User-Agent` starting with `WebSocket++` (macOS) or no `User-Agent` header at all (Windows), on every platform: an operating system branch would add code without adding safety, since the proof is the real gate. A `User-Agent` header that is present but empty counts as present and fails the prefix; only a header that was not sent counts as absent. A peer connection carries no `Origin`. Anything else, `Origin: null` included, is closed, with or without a `User-Agent`. That browsers never send `Origin: file://` is assumed: 12.1 tests pages opened from a `file://` URL in a Chromium-based browser and in Safari. Browsers always send a `User-Agent` and a page can neither set nor remove it on a WebSocket request, so accepting its absence lets in no page; a local program can send any headers, and the proof is the real gate either way.
+- Each refusal is logged with the check that failed (`Host header`, `Origin` or `User-Agent`) and the values received: `refused a connection (User-Agent): received Origin "file://", User-Agent "..."`. Each value is cut to 200 characters, and control characters, quotes and backslashes are escaped, so a header cannot add a log line. The values were recorded on macOS (27.11) and Windows (28.0); on a Photoshop that sends others, this line is what support needs to widen the allow-list, which changes only with values recorded from a real Photoshop. The accepted plugin connection is logged too, with `User-Agent none` when the header was not sent.
 - Limits: 10 MiB per message, 2 s to finish the proofs, 8 peers at most, idle links closed after 60 s without a ping, and one plugin link: a second plugin that passes the proof (another Photoshop open at the same time) is closed with the reason `plugin_busy` and shows "Agents are connected to another Photoshop".
 
 **Client sessions.** The allowance, upload consent and job ownership (section 6.3) belong to a client session:
@@ -658,7 +659,7 @@ This build offers **Approve**, **Decline**, **Place**, **Open as document**, **R
 | Step | What the person does | Target |
 |---|---|---|
 | 1 | Double-clicks the downloaded `.ccx`; Creative Cloud installs it | 20 s |
-| 2 | Starts Photoshop, or restarts it if it was open (the command-line installer's install took effect at the next launch on 27.11, verified live; double-click install not tested) | 25 s |
+| 2 | Starts Photoshop, or restarts it if it was open (verified live: on macOS the install took effect at the next launch, with the command-line installer on 27.11 and double-click on 28.0; on Windows 11 with 28.0, double-click showed the panel without a restart) | 25 s |
 | 3 | Opens Plugins > Scenario | 5 s |
 | 4 | Clicks **Create an API key**; the browser opens Scenario's "API keys and scopes" article, which leads to Settings > Organization > API Keys; they create a Project key with the Editor role, optionally with a CU limit (section 4.2), and copy the key and secret | 40 s |
 | 5 | Pastes them and clicks **Save and test** (two free calls, section 4.2) | 10 s |
@@ -1180,7 +1181,7 @@ The full tool reference is [MCP.md](MCP.md). This section states the shape.
 
 1. **The Blender plugin's names where the semantics match**: `list_models`, `model_schema`, `estimate_cost`, `generate`, `job_status`, `wait_for_job`, `list_local_jobs`, `list_generations`, `recover_local_job` (with its `cancel` action for running jobs), `recover_cloud_job`, `cancel_prepared_job`, `upload_reference`, `reference_upload_status`, `inspect_result_previews`, `prepare_result_application`, `apply_result_application`, `list_assets`, `search_assets`, `list_collections`. `capture_reference` is similar but only captures; the upload is `upload_reference`. Photoshop tools are verb-first in the same style: `document_summary`, `layer_detail`, `preview_document`, `select_layers`, `set_selection`, `remove_scenario_layers`, `execute_batchplay`.
 2. **Pinned enums.** One `lane` enum for every tool that takes a lane: `image`, `edit`, `upscale`, `expand`, `remove_background` in v1 (v1.1 adds `vectorize`, `layers`, `segment`, `maps`, `video`). Trained models run with lane `image` or `edit`. Job statuses are the snake_case machine values of section 2.5. MCP.md section 2 lists every enum.
-3. **Small definitions**: a test caps `tools/list` at 40,000 characters and each description at 2,500.
+3. **Small definitions**: the shared MCP standard of Scenario plug-ins (descriptions of at most 2,048 characters with a `Returns:` line, every parameter described in its `inputSchema`), checked in CI on a snapshot of `tools/list`; a test also caps `tools/list` at 40,000 characters.
 4. **Every mutating tool reports what changed**: layer ids and names, History state name, check results, files written. A call that changed nothing returns an error that says so.
 5. **No dialogs.** Anything that would open a Photoshop dialog returns an error with the reason.
 6. **`null` means omitted.** Optional fields have defaults.
@@ -1320,7 +1321,7 @@ One schema, shared with the skills: namespace `https://scenario.com/ns/photoshop
 
 ### 10.2 Install
 
-- Double-click the `.ccx`: Creative Cloud desktop installs it after a "not verified" warning (documented; not tested). Whether Photoshop then needs a restart is measured in M3.
+- Double-click the `.ccx`: Creative Cloud desktop shows "Install 'Scenario' plugin", a third-party developer warning that says the operating system may ask for an administrator password, and installs it on **OK**; Photoshop shows the plugin after a restart on macOS, at once on Windows (verified live on 28.0 on both, 2026-11-17).
 - Command line: the Unified Plugin Installer Agent installs and removes a `.ccx` with no admin or "not verified" prompt, effective at the next Photoshop launch (verified live (27.11) on a machine with Developer Mode on; without Developer Mode, assumed, M8). The guide gives the exact commands for macOS and Windows.
 
 ### 10.3 Versioning
@@ -1338,7 +1339,7 @@ One schema, shared with the skills: namespace `https://scenario.com/ns/photoshop
 
 ### 10.5 Platforms
 
-macOS on Apple silicon and Intel is the tested platform. Windows 10 and 11 run the same code and the same helper, which binds `::1` as well as `127.0.0.1` because Windows often resolves `localhost` to `::1` first; the Windows pass tests that first. Windows stays in KNOWN_LIMITATIONS as not tested until that pass is done.
+macOS on Apple silicon and Intel is the tested platform. Windows 10 and 11 run the same code and the same helper, which binds `::1` as well as `127.0.0.1` because Windows often resolves `localhost` to `::1` first; the Windows pass tests that first. The headers the UXP WebSocket sends on Windows were captured live on 28.0 (no `User-Agent`, section 2.6); the pairing and the calls past them are part of the Windows pass. Windows stays in KNOWN_LIMITATIONS as not tested until that pass is done.
 
 ### 10.6 Distribution plan
 

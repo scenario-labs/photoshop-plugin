@@ -107,10 +107,20 @@ test("catalog: the 29 v1 tools of MCP.md section 4, with schemas the server can 
   // Every tool name of this build is one MCP.md section 4 defines.
   for (const tool of catalog.tools) assert.ok(MCP_MD.includes("| `" + tool.name + "` |"), `${tool.name} is in MCP.md`);
   for (const tool of catalog.tools) {
-    assert.match(tool.name, /^[a-z][a-z_]+$/);
+    assert.match(tool.name, /^[a-z][a-z_]{0,63}$/);
     assert.ok(tool.title && tool.description);
-    assert.ok(tool.description.length <= 2500);
+    // The shared MCP standard (policy/mcp.md in scenario-labs/components),
+    // which CI checks on test/mcp/tools.json: a Returns line and no Args
+    // block, every parameter described in its inputSchema.
+    assert.ok(tool.description.length <= 2048, `${tool.name}: description within 2,048 characters`);
+    assert.match(tool.description, /^Returns:/m, `${tool.name}: a Returns line`);
+    assert.doesNotMatch(tool.description, /^\s*Args:/m, `${tool.name}: parameters are described in inputSchema`);
     assert.equal(tool.inputSchema.type, "object");
+    assert.ok(Buffer.byteLength(JSON.stringify(tool.inputSchema)) <= 4500, `${tool.name}: inputSchema within 4,500 B`);
+    for (const [name, p] of Object.entries(tool.inputSchema.properties)) {
+      assert.match(name, /^[a-z][a-z0-9_]*$/, `${tool.name}.${name} is snake_case`);
+      assert.ok(typeof p.description === "string" && p.description.trim() && p.description.length <= 1024, `${tool.name}.${name} is described`);
+    }
     // outputSchema only where the result shape is fixed (the first four tools).
     if (tool.outputSchema) {
       assert.equal(tool.outputSchema.type, "object");

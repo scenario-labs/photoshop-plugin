@@ -109,7 +109,7 @@ With no selection, the panel works on the active layer, or the whole image for a
 
 **Animate** (More > Animate): a short clip from the image and your prompt (Minimax H3 Fast, 5 s by default). The clip opens as a new document and the MP4 is saved in the output folder. **Frame to layer** brings its last frame back as a layer.
 
-**Relight to scene** (More > Make variants): relights a cut-out or split element to match the visible image. *Verified live* on 0.6.2; no picture in this guide.
+**Relight to scene** (More > Make variants): relights a cut-out or split element to match the visible image. *Verified live* on 0.6.2; no picture in this guide. Its Model chip offers GPT Image 2.5 Sunburst (recommended) and Gemini 3.0 Pro.
 
 **Extend canvas** (More > Finish): grows the canvas to a ratio and fills the new area. The default model is Reframe at 2K, which redraws the frame around the original; it costs more than the earlier default (the button shows the price), and it has no per-side growth (pick GPT Image 2.5 Flare for **+20% each side**). Look at the old edge at 100% before keeping the result; see [Known limitations](KNOWN_LIMITATIONS.md).
 
@@ -176,7 +176,7 @@ The **Model** chip lists the recommended model for the action and up to eight ca
 
 <img src="media/screens/model-menu.png" width="320" alt="The Model menu: the recommended model, catalog models with prices, and All models">
 
-**All models…** opens the picker: search, the Image, Edit, Enhance and Trained tabs, filters (All, Favorites, Recommended, References), and a star to keep favorites.
+**All models…** opens the picker: search, the Image, Edit, Enhance and Trained tabs, filters (All, Favorites, Recommended, References), and a star to keep favorites. A model picked there becomes the model of the action the picker was opened from and stays listed, checked, in its Model chip. If a layer or selection change switches the action while the picker is open, the pick changes nothing and a note says so; a model from another tab than the action's is refused with a note. Actions with their own models (Relight to scene, Render sketch, New angle and the tools under More) list only those, with no All models….
 
 <img src="media/screens/model-picker.png" width="320" alt="The model picker with search, tabs, filters and the model list">
 
@@ -260,6 +260,7 @@ Results are also in your Scenario project, so you find them again in the Library
 | A result did not land | Bring the document it started from to the front, then **Place** in Jobs, or **Open as document** |
 | "No connection to Scenario. Check your network." | Check the network, then **Retry**. A job that was being sent when the connection dropped shows as **Unknown** in Jobs until it is looked up |
 | An agent says `NotConnected` | Open the Scenario panel; the helper reaches it only while it is open |
+| An agent says `NotConnected` with the panel open, and the agent client's log repeats `refused a connection (Origin)` or `(User-Agent)` | Earlier releases refused Photoshop on Windows this way: update the plugin and run the setup command of the new version. If the line still appears, send it whole, with the values it received, to support@scenario.com, with your operating system and Photoshop version |
 
 <img src="media/screens/error-key-refused.png" width="300" alt="Sign-in error: Scenario did not accept this key and secret, with Enter key again and Create an API key"> <img src="media/screens/error-no-api-access.png" width="300" alt="Sign-in error: API keys need a Starter plan or above, with Open plans and Copy a request for your admin">
 
@@ -271,7 +272,7 @@ Results are also in your Scenario project, so you find them again in the Library
 
 - Start a set, Same action on each, and Run a workflow.
 - Drag and drop onto the panel or from the Library grid.
-- Windows: built for it, *not tested*.
+- Windows: built for it. Installing is *verified live* on Windows 11 with Photoshop 28.0; using the plugin there, agent clients included, is *not tested* end to end.
 - Photoshop versions before 27.11: *not tested*.
 
 The full list: [Known limitations](KNOWN_LIMITATIONS.md).
