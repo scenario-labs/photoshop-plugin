@@ -91,12 +91,24 @@ function showCall(call) {
   return [call.cmd, ...call.args].map(shellQuote).join(" ");
 }
 
+// One argument for a Windows command line, run through cmd.exe (shell: true).
+// Quoted when it holds whitespace, a quote or a cmd.exe metacharacter
+// (& | < > ^ ( )), which cmd.exe and a .cmd shim's %* leave alone inside
+// quotes. Inside, as the C runtime reads it: backslashes are literal unless
+// they precede a quote, so the backslashes before a quote and at the end
+// (before the closing quote) are doubled. A Windows path holds no quote;
+// % still expands an environment variable, quoted or not.
+function winArg(a) {
+  if (a && !/[\s"&|<>^()]/.test(a)) return a;
+  return `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`;
+}
+
 // Default runner. The child gets this environment without the token.
 function defaultRun(cmd, args, { env, platform }) {
   const childEnv = { ...env };
   delete childEnv[lc.P.token.env];
   const win = platform === "win32";
-  const r = spawnSync(cmd, win ? args.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a)) : args, {
+  const r = spawnSync(cmd, win ? args.map(winArg) : args, {
     env: childEnv,
     encoding: "utf8",
     shell: win,
@@ -314,4 +326,4 @@ async function runSetup(argv, { env, stdin, out, err, version, platform, now, ru
   }
 }
 
-module.exports = { runSetup, defaultRun, configPath, serverEntry, cliCalls, updateJson, writeEntry, SetupError, CLIENTS, SERVER_NAME };
+module.exports = { runSetup, defaultRun, winArg, configPath, serverEntry, cliCalls, updateJson, writeEntry, SetupError, CLIENTS, SERVER_NAME };
